@@ -41,11 +41,11 @@ export default function BookingsPage() {
           <tbody>
             {bookings.map((b) => (
               <tr key={b.id} style={{ borderBottom: "1px solid #eee" }}>
-               <td style={{ padding: 8 }}>
-  href={`/bookings/${b.id}`} style={{ color: "#2563eb" }}>
-    {b.id?.slice(0, 8)}
-  </a>
-</td>
+                <td style={{ padding: 8 }}>
+                  <a href={`/bookings/precheckin?id=${b.id}`} style={{ color: "#2563eb" }}>
+                    {b.id?.slice(0, 8)}
+                  </a>
+                </td>
                 <td style={{ padding: 8 }}>{b.check_in_date}</td>
                 <td style={{ padding: 8 }}>{b.check_out_date}</td>
                 <td style={{ padding: 8 }}>{b.nights}</td>
