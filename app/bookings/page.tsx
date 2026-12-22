@@ -8,16 +8,34 @@ export default function BookingsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
     fetch(`${API_URL}/api/bookings`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Errore nel caricamento");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((data) => setBookings(data))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleHostConfirm = async (bookingId: string, guestId: string) => {
+    try {
+      const res = await fetch(`${API_URL}/api/bookings/${bookingId}/identity/host-confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guest_id: guestId,
+          verified_by: "host-web",
+          method: "in_person",
+        }),
+      });
+      if (!res.ok) throw new Error("Errore nella conferma");
+      load();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  };
 
   if (loading) return <p style={{ padding: 32 }}>Caricamento...</p>;
   if (error) return <p style={{ padding: 32, color: "red" }}>{error}</p>;
@@ -36,6 +54,7 @@ export default function BookingsPage() {
               <th style={{ textAlign: "left", padding: 8 }}>Check-out</th>
               <th style={{ textAlign: "left", padding: 8 }}>Notti</th>
               <th style={{ textAlign: "left", padding: 8 }}>Stato</th>
+              <th style={{ textAlign: "left", padding: 8 }}>Azioni</th>
             </tr>
           </thead>
           <tbody>
@@ -50,6 +69,15 @@ export default function BookingsPage() {
                 <td style={{ padding: 8 }}>{b.check_out_date}</td>
                 <td style={{ padding: 8 }}>{b.nights}</td>
                 <td style={{ padding: 8 }}>{b.status}</td>
+                <td style={{ padding: 8 }}>
+                  {b.status === "PRE_CHECKIN_COMPLETED" && b.guests?.length > 0 && (
+                    <button
+                      onClick={() => handleHostConfirm(b.id, b.guests[0].id)}
+                      style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                      Registra verifica in presenza
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
