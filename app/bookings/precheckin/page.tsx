@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 const API_URL = "https://affittibrevi-backend-production.up.railway.app";
 
-export default function PrecheckinPage() {
+function PrecheckinForm() {
   const searchParams = useSearchParams();
   const bookingId = searchParams.get("id");
 
@@ -84,5 +84,13 @@ export default function PrecheckinPage() {
         </button>
       </form>
     </div>
+  );
+}
+
+export default function PrecheckinPage() {
+  return (
+    <Suspense fallback={<p style={{ padding: 32 }}>Caricamento...</p>}>
+      <PrecheckinForm />
+    </Suspense>
   );
 }
