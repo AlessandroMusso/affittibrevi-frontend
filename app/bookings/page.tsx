@@ -42,7 +42,7 @@ export default function BookingsPage() {
             {bookings.map((b) => (
               <tr key={b.id} style={{ borderBottom: "1px solid #eee" }}>
                <td style={{ padding: 8 }}>
-  <a href={`/bookings/${b.id}/precheckin`} style={{ color: "#2563eb" }}>
+  href={`/bookings/${b.id}`} style={{ color: "#2563eb" }}>
     {b.id?.slice(0, 8)}
   </a>
 </td>
