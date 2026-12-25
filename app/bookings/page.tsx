@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 
-
 const API_URL = "https://affittibrevi-backend-production.up.railway.app";
 
 export default function BookingsPage() {
