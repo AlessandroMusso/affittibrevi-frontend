@@ -37,6 +37,10 @@ export default function BookingsPage() {
     }
   };
 
+  const openPdf = (url: string) => {
+    window.open(url, "_blank");
+  };
+
   if (loading) return <p style={{ padding: 32 }}>Caricamento...</p>;
   if (error) return <p style={{ padding: 32, color: "red" }}>{error}</p>;
 
@@ -73,10 +77,20 @@ export default function BookingsPage() {
                   {b.status === "PRE_CHECKIN_COMPLETED" && b.guests?.length > 0 && (
                     <button
                       onClick={() => handleHostConfirm(b.id, b.guests[0].id)}
-                      style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
-                      Registra verifica in presenza
+                      style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
+                      Registra verifica
                     </button>
                   )}
+                  <button
+                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/contract-download`)}
+                    style={{ background: "#2563eb", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
+                    Contratto
+                  </button>
+                  <button
+                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/receipt-download`)}
+                    style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                    Ricevuta
+                  </button>
                 </td>
               </tr>
             ))}
