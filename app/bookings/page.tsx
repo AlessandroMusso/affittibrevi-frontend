@@ -37,6 +37,20 @@ export default function BookingsPage() {
     }
   };
 
+  const handleMarkSubmitted = async (bookingId: string) => {
+    try {
+      const res = await fetch(`${API_URL}/api/bookings/${bookingId}/mark-submitted`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) throw new Error("Errore nel segnare come inviata");
+      load();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  };
+
   const openPdf = (url: string) => {
     window.open(url, "_blank");
   };
@@ -93,9 +107,16 @@ export default function BookingsPage() {
                   </button>
                   <button
                     onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/alloggiati-download`)}
-                    style={{ background: "#9333ea", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                    style={{ background: "#9333ea", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                     Alloggiati
                   </button>
+                  {b.alloggiati_web_status !== "submitted" && (
+                    <button
+                      onClick={() => handleMarkSubmitted(b.id)}
+                      style={{ background: "#f59e0b", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                      Segna come inviata
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
