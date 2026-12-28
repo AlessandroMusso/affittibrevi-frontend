@@ -88,8 +88,13 @@ export default function BookingsPage() {
                   </button>
                   <button
                     onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/receipt-download`)}
-                    style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                    style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                     Ricevuta
+                  </button>
+                  <button
+                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/alloggiati-download`)}
+                    style={{ background: "#9333ea", color: "white", padding: "4px 8px", border: "none", borderRadius: 4 }}>
+                    Alloggiati
                   </button>
                 </td>
               </tr>
