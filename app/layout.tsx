@@ -9,6 +9,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <nav style={{ padding: 16, borderBottom: "1px solid #ddd" }}>
           <a href="/" style={{ marginRight: 16 }}>Home</a>
+          <a href="/dashboard" style={{ marginRight: 16 }}>Dashboard</a>
           <a href="/bookings" style={{ marginRight: 16 }}>Prenotazioni</a>
           <a href="/properties">Immobili</a>
         </nav>
