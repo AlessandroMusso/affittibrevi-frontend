@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase";
 
 const API_URL = "https://affittibrevi-backend-production.up.railway.app";
 
@@ -7,14 +9,22 @@ export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    fetch(`${API_URL}/api/dashboard/alloggiati-status`)
-      .then((res) => res.json())
-      .then((d) => setData(d))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.push("/login");
+        return;
+      }
+      fetch(`${API_URL}/api/dashboard/alloggiati-status`)
+        .then((res) => res.json())
+        .then((d) => setData(d))
+        .catch((e) => setError(e.message))
+        .finally(() => setLoading(false));
+    });
+  }, [router]);
 
   if (loading) return <p style={{ padding: 32 }}>Caricamento...</p>;
   if (error) return <p style={{ padding: 32, color: "red" }}>{error}</p>;
