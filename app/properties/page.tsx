@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase";
 
 const API_URL = "https://affittibrevi-backend-production.up.railway.app";
 
@@ -15,6 +17,7 @@ export default function PropertiesPage() {
     cin: "",
     max_guests: 2,
   });
+  const router = useRouter();
 
   const load = () => {
     setLoading(true);
@@ -26,8 +29,15 @@ export default function PropertiesPage() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.push("/login");
+        return;
+      }
+      load();
+    });
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,39 +78,18 @@ export default function PropertiesPage() {
       <h2 style={{ marginTop: 32 }}>Nuovo immobile</h2>
       {error && <p style={{ color: "red" }}>{error}</p>}
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 400 }}>
-        <input
-          placeholder="Nome"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          required
-        />
-        <input
-          placeholder="Indirizzo"
-          value={form.address}
-          onChange={(e) => setForm({ ...form, address: e.target.value })}
-          required
-        />
-        <input
-          placeholder="Città"
-          value={form.city}
-          onChange={(e) => setForm({ ...form, city: e.target.value })}
-        />
-        <input
-          placeholder="Regione"
-          value={form.region}
-          onChange={(e) => setForm({ ...form, region: e.target.value })}
-        />
-        <input
-          placeholder="CIN"
-          value={form.cin}
-          onChange={(e) => setForm({ ...form, cin: e.target.value })}
-        />
-        <input
-          type="number"
-          placeholder="Max ospiti"
-          value={form.max_guests}
-          onChange={(e) => setForm({ ...form, max_guests: Number(e.target.value) })}
-        />
+        <input placeholder="Nome" value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <input placeholder="Indirizzo" value={form.address}
+          onChange={(e) => setForm({ ...form, address: e.target.value })} required />
+        <input placeholder="Città" value={form.city}
+          onChange={(e) => setForm({ ...form, city: e.target.value })} />
+        <input placeholder="Regione" value={form.region}
+          onChange={(e) => setForm({ ...form, region: e.target.value })} />
+        <input placeholder="CIN" value={form.cin}
+          onChange={(e) => setForm({ ...form, cin: e.target.value })} />
+        <input type="number" placeholder="Max ospiti" value={form.max_guests}
+          onChange={(e) => setForm({ ...form, max_guests: Number(e.target.value) })} />
         <button type="submit" style={{ padding: 8, background: "#2563eb", color: "white", border: "none", borderRadius: 4 }}>
           Crea immobile
         </button>
