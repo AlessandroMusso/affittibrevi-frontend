@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase";
 
 const API_URL = "https://affittibrevi-backend-production.up.railway.app";
 
@@ -7,6 +9,7 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const load = () => {
     setLoading(true);
@@ -17,7 +20,16 @@ export default function BookingsPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.push("/login");
+        return;
+      }
+      load();
+    });
+  }, [router]);
 
   const handleHostConfirm = async (bookingId: string, guestId: string) => {
     try {
