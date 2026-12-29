@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api";
 
-const API_URL = "https://affittibrevi-backend-production.up.railway.app";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://affittibrevi-backend-production.up.railway.app";
 
 export default function BookingsPage() {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -13,8 +14,7 @@ export default function BookingsPage() {
 
   const load = () => {
     setLoading(true);
-    fetch(`${API_URL}/api/bookings`)
-      .then((res) => res.json())
+    apiFetch<any[]>("/api/bookings")
       .then((data) => setBookings(data))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -33,16 +33,14 @@ export default function BookingsPage() {
 
   const handleHostConfirm = async (bookingId: string, guestId: string) => {
     try {
-      const res = await fetch(`${API_URL}/api/bookings/${bookingId}/identity/host-confirm`, {
+      await apiFetch(`/api/bookings/${bookingId}/identity/host-confirm`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guest_id: guestId,
           verified_by: "host-web",
           method: "in_person",
         }),
       });
-      if (!res.ok) throw new Error("Errore nella conferma");
       load();
     } catch (e: any) {
       setError(e.message);
@@ -51,12 +49,10 @@ export default function BookingsPage() {
 
   const handleMarkSubmitted = async (bookingId: string) => {
     try {
-      const res = await fetch(`${API_URL}/api/bookings/${bookingId}/mark-submitted`, {
+      await apiFetch(`/api/bookings/${bookingId}/mark-submitted`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
-      if (!res.ok) throw new Error("Errore nel segnare come inviata");
       load();
     } catch (e: any) {
       setError(e.message);
