@@ -18,7 +18,7 @@ export default function DashboardPage() {
         router.push("/login");
         return;
       }
-      fetch(`${API_URL}/api/dashboard/alloggiati-status`)
+      apiFetch("/api/dashboard/alloggiati-status")
         .then((res) => res.json())
         .then((d) => setData(d))
         .catch((e) => setError(e.message))
