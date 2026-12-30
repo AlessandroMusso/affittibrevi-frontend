@@ -2,8 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
-
-const API_URL = "https://affittibrevi-backend-production.up.railway.app";
+import { apiFetch } from "@/lib/api";
 
 export default function PropertiesPage() {
   const [properties, setProperties] = useState<any[]>([]);
@@ -21,8 +20,7 @@ export default function PropertiesPage() {
 
   const load = () => {
     setLoading(true);
-    fetch(`${API_URL}/api/properties`)
-      .then((res) => res.json())
+    apiFetch<any[]>("/api/properties")
       .then((data) => setProperties(data))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -30,7 +28,8 @@ export default function PropertiesPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data }: any) => {
+      const session = data?.session;
       if (!session) {
         router.push("/login");
         return;
@@ -43,12 +42,10 @@ export default function PropertiesPage() {
     e.preventDefault();
     setError(null);
     try {
-      const res = await fetch(`${API_URL}/api/properties`, {
+      await apiFetch("/api/properties", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error("Errore nella creazione");
       setForm({ name: "", address: "", city: "", region: "", cin: "", max_guests: 2 });
       load();
     } catch (err: any) {
