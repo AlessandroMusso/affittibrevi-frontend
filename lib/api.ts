@@ -5,6 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://affittibrevi-backend
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const supabase = createClient();
   const { data: { session } } = await supabase.auth.getSession();
+
   const res = await fetch(`${API_URL}${path}`, {
     headers: {
       "Content-Type": "application/json",
@@ -13,6 +14,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     },
     ...options,
   });
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(err.detail || "Errore API");
