@@ -22,7 +22,8 @@ export default function BookingsPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data }: any) => {
+      const session = data?.session;
       if (!session) {
         router.push("/login");
         return;
@@ -59,8 +60,29 @@ export default function BookingsPage() {
     }
   };
 
-  const openPdf = (url: string) => {
-    window.open(url, "_blank");
+  const downloadFile = async (url: string, filename: string) => {
+    const supabase = createClient();
+    const { data }: any = await supabase.auth.getSession();
+    const session = data?.session;
+
+    const res = await fetch(url, {
+      headers: {
+        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      },
+    });
+
+    if (!res.ok) {
+      alert("Errore nel download");
+      return;
+    }
+
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(blobUrl);
   };
 
   if (loading) return <p style={{ padding: 32 }}>Caricamento...</p>;
@@ -104,17 +126,17 @@ export default function BookingsPage() {
                     </button>
                   )}
                   <button
-                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/contract-download`)}
+                    onClick={() => downloadFile(`${API_URL}/api/bookings/${b.id}/contract-download`, `contratto_${b.id}.pdf`)}
                     style={{ background: "#2563eb", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                     Contratto
                   </button>
                   <button
-                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/receipt-download`)}
+                    onClick={() => downloadFile(`${API_URL}/api/bookings/${b.id}/receipt-download`, `ricevuta_${b.id}.pdf`)}
                     style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                     Ricevuta
                   </button>
                   <button
-                    onClick={() => openPdf(`${API_URL}/api/bookings/${b.id}/alloggiati-download`)}
+                    onClick={() => downloadFile(`${API_URL}/api/bookings/${b.id}/alloggiati-download`, `alloggiati_${b.id}.txt`)}
                     style={{ background: "#9333ea", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                     Alloggiati
                   </button>
