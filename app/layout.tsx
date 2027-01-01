@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/" style={{ marginRight: 16 }}>Home</a>
           <a href="/dashboard" style={{ marginRight: 16 }}>Dashboard</a>
           <a href="/bookings" style={{ marginRight: 16 }}>Prenotazioni</a>
-          <a href="/properties">Immobili</a> style={{ marginRight: 16 }}
+          <a href="/properties" style={{ marginRight: 16 }}>Immobili</a> 
           <a href="/compliance">Conformità</a>
         </nav>
         {children}
