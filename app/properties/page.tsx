@@ -15,6 +15,14 @@ export default function PropertiesPage() {
     region: "",
     cin: "",
     max_guests: 2,
+    owner_name: "",
+    owner_cf: "",
+    owner_birth_place: "",
+    owner_birth_date: "",
+    owner_residence: "",
+    cadastral_foglio: "",
+    cadastral_particella: "",
+    cadastral_subalterno: "",
   });
   const router = useRouter();
 
@@ -46,7 +54,11 @@ export default function PropertiesPage() {
         method: "POST",
         body: JSON.stringify(form),
       });
-      setForm({ name: "", address: "", city: "", region: "", cin: "", max_guests: 2 });
+      setForm({
+        name: "", address: "", city: "", region: "", cin: "", max_guests: 2,
+        owner_name: "", owner_cf: "", owner_birth_place: "", owner_birth_date: "",
+        owner_residence: "", cadastral_foglio: "", cadastral_particella: "", cadastral_subalterno: "",
+      });
       load();
     } catch (err: any) {
       setError(err.message);
@@ -64,9 +76,14 @@ export default function PropertiesPage() {
       ) : (
         <ul>
           {properties.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} style={{ marginBottom: 8 }}>
               <strong>{p.name}</strong> — {p.address}
               {p.city ? `, ${p.city}` : ""}
+              {p.owner_name && (
+                <span style={{ fontSize: 12, color: "#666", display: "block" }}>
+                  Locatore: {p.owner_name} ({p.owner_cf}) — CIN: {p.cin}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -74,7 +91,8 @@ export default function PropertiesPage() {
 
       <h2 style={{ marginTop: 32 }}>Nuovo immobile</h2>
       {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 400 }}>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 500 }}>
+        <h3 style={{ margin: "8px 0 0" }}>Dati immobile</h3>
         <input placeholder="Nome" value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <input placeholder="Indirizzo" value={form.address}
@@ -87,7 +105,28 @@ export default function PropertiesPage() {
           onChange={(e) => setForm({ ...form, cin: e.target.value })} />
         <input type="number" placeholder="Max ospiti" value={form.max_guests}
           onChange={(e) => setForm({ ...form, max_guests: Number(e.target.value) })} />
-        <button type="submit" style={{ padding: 8, background: "#2563eb", color: "white", border: "none", borderRadius: 4 }}>
+
+        <h3 style={{ margin: "16px 0 0" }}>Dati locatore</h3>
+        <input placeholder="Nome e cognome locatore" value={form.owner_name}
+          onChange={(e) => setForm({ ...form, owner_name: e.target.value })} />
+        <input placeholder="Codice Fiscale locatore" value={form.owner_cf}
+          onChange={(e) => setForm({ ...form, owner_cf: e.target.value })} />
+        <input placeholder="Luogo di nascita locatore" value={form.owner_birth_place}
+          onChange={(e) => setForm({ ...form, owner_birth_place: e.target.value })} />
+        <input type="date" placeholder="Data di nascita locatore" value={form.owner_birth_date}
+          onChange={(e) => setForm({ ...form, owner_birth_date: e.target.value })} />
+        <input placeholder="Residenza locatore (indirizzo completo)" value={form.owner_residence}
+          onChange={(e) => setForm({ ...form, owner_residence: e.target.value })} />
+
+        <h3 style={{ margin: "16px 0 0" }}>Dati catastali</h3>
+        <input placeholder="Foglio" value={form.cadastral_foglio}
+          onChange={(e) => setForm({ ...form, cadastral_foglio: e.target.value })} />
+        <input placeholder="Particella" value={form.cadastral_particella}
+          onChange={(e) => setForm({ ...form, cadastral_particella: e.target.value })} />
+        <input placeholder="Subalterno" value={form.cadastral_subalterno}
+          onChange={(e) => setForm({ ...form, cadastral_subalterno: e.target.value })} />
+
+        <button type="submit" style={{ padding: 8, background: "#2563eb", color: "white", border: "none", borderRadius: 4, marginTop: 8 }}>
           Crea immobile
         </button>
       </form>
