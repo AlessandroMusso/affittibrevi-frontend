@@ -91,6 +91,9 @@ export default function BookingsPage() {
   return (
     <div style={{ padding: 32 }}>
       <h1>Prenotazioni</h1>
+      <a href="/bookings/new" style={{ display: "inline-block", marginBottom: 16, padding: "8px 16px", background: "#2563eb", color: "white", borderRadius: 4, textDecoration: "none" }}>
+  + Nuova prenotazione
+</a>
       {bookings.length === 0 ? (
         <p>Nessuna prenotazione trovata.</p>
       ) : (
