@@ -92,7 +92,30 @@ export default function BookingsPage() {
     <div style={{ padding: 32 }}>
       <h1>Prenotazioni</h1>
       <a href="/bookings/new" style={{ display: "inline-block", marginBottom: 16, padding: "8px 16px", background: "#2563eb", color: "white", borderRadius: 4, textDecoration: "none" }}>
-  + Nuova prenotazione
+  + Nuova prenotazione   
+        <button
+  onClick={async () => {
+    const supabase = createClient();
+    const { data }: any = await supabase.auth.getSession();
+    const session = data?.session;
+    const res = await fetch(`${API_URL}/api/bookings/export-csv`, {
+      headers: { Authorization: `Bearer ${session?.access_token}` },
+    });
+    if (!res.ok) {
+      alert("Errore nell'esportazione");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "prenotazioni.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }}
+  style={{ marginLeft: 8, padding: "8px 16px", background: "#16a34a", color: "white", border: "none", borderRadius: 4 }}>
+  Esporta CSV
+</button>
 </a>
       {bookings.length === 0 ? (
         <p>Nessuna prenotazione trovata.</p>
@@ -122,30 +145,7 @@ export default function BookingsPage() {
                 <td style={{ padding: 8 }}>{b.status}</td>
                 <td style={{ padding: 8 }}>
                   {b.status === "PRE_CHECKIN_COMPLETED" && b.guests?.length > 0 && (
-                <button
-  onClick={async () => {
-    const supabase = createClient();
-    const { data }: any = await supabase.auth.getSession();
-    const session = data?.session;
-    const res = await fetch(`${API_URL}/api/bookings/export-csv`, {
-      headers: { Authorization: `Bearer ${session?.access_token}` },
-    });
-    if (!res.ok) {
-      alert("Errore nell'esportazione");
-      return;
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "prenotazioni.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  }}
-  style={{ marginLeft: 8, padding: "8px 16px", background: "#16a34a", color: "white", border: "none", borderRadius: 4 }}>
-  Esporta CSV
-</button>
-                    <button
+                  <button
                       onClick={() => handleHostConfirm(b.id, b.guests[0].id)}
                       style={{ background: "#16a34a", color: "white", padding: "4px 8px", border: "none", borderRadius: 4, marginRight: 4 }}>
                       Registra verifica
